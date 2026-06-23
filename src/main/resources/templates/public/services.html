@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Serviços')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main>
+    <section class="page-hero compact"><div class="container"><span class="kicker">Profissionais da comunidade</span><h1>Seu projeto não precisa parar na ideia.</h1><p>Encontre produtores para criar, lapidar e preparar sua música para o lançamento.</p></div></section>
+    <section class="container category-strip" aria-label="Categorias de serviço"><span>Beat personalizado</span><span>Mixagem</span><span>Masterização</span><span>Trilha</span><span>Licenciamento</span></section>
+    <section class="section container">
+        <div class="service-grid" th:if="${offers.hasContent()}">
+            <article class="service-card detailed" th:each="offer : ${offers.content}">
+                <div class="eyebrow-row"><span class="service-icon">✦</span><span class="tag" th:text="${offer.category.label}">Categoria</span></div>
+                <h2 th:text="${offer.title}">Serviço</h2><p th:text="${offer.description}">Descrição</p>
+                <a class="producer-inline" th:href="@{/produtores/{u}(u=${offer.producer.username})}"><span class="avatar small" th:text="${#strings.substring(offer.producer.name,0,1)}">P</span><span><strong th:text="${offer.producer.name}">Produtor</strong><small th:text="${'@' + offer.producer.username}">@user</small></span></a>
+                <div><strong th:text="${'A partir de ' + #numbers.formatCurrency(offer.price)}">R$ 0</strong><a class="text-link" th:href="@{/contato}">Solicitar orçamento →</a></div>
+            </article>
+        </div>
+        <div class="empty-state" th:if="${!offers.hasContent()}"><span>✦</span><h2>Novos serviços chegando</h2><p>Produtores ainda estão preparando suas ofertas.</p></div>
+        <nav class="pagination" th:if="${offers.totalPages > 1}"><a th:if="${!offers.first}" th:href="@{/servicos(page=${offers.number-1})}">← Anterior</a><span th:text="${'Página ' + (offers.number+1) + ' de ' + offers.totalPages}"></span><a th:if="${!offers.last}" th:href="@{/servicos(page=${offers.number+1})}">Próxima →</a></nav>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

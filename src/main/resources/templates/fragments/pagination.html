@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav class="pagination" th:fragment="simple(page, baseUrl)" th:if="${page.totalPages > 1}" aria-label="Paginação">
+    <a th:classappend="${page.first} ? ' disabled'" th:href="${page.first ? '#' : baseUrl + '?page=' + (page.number - 1)}">← Anterior</a>
+    <span th:text="${'Página ' + (page.number + 1) + ' de ' + page.totalPages}">Página 1</span>
+    <a th:classappend="${page.last} ? ' disabled'" th:href="${page.last ? '#' : baseUrl + '?page=' + (page.number + 1)}">Próxima →</a>
+</nav>
+</body>
+</html>

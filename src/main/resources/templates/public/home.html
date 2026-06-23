@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Início')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: flashes}"></div>
+
+<main>
+    <section class="hero">
+        <div class="container hero-grid">
+            <div class="hero-copy">
+                <span class="kicker">A comunidade de quem constrói o som</span>
+                <h1>Beats não nasceram para ficar <em>escondidos</em> no HD.</h1>
+                <p>Publique suas produções, encontre artistas e mostre seus serviços em uma vitrine feita para produtores independentes.</p>
+                <div class="button-row">
+                    <a class="button" th:href="@{/cadastro}">Começar agora</a>
+                    <a class="button button-ghost" th:href="@{/feed}">Explorar beats</a>
+                </div>
+                <div class="hero-proof"><span>♫</span> Feed, portfólio e conexões no mesmo lugar.</div>
+            </div>
+            <div class="hero-visual" aria-label="Visualização abstrata de ondas musicais">
+                <div class="orb orb-one"></div><div class="orb orb-two"></div>
+                <div class="visual-card">
+                    <div class="mini-cover"><span>BC</span></div>
+                    <div><small>Em destaque</small><strong>Frequência Urbana</strong><span>por Lua Norte</span></div>
+                    <div class="waveform" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section container">
+        <div class="section-heading">
+            <div><span class="kicker">Descobertas da semana</span><h2>Beats que merecem seus fones</h2></div>
+            <a class="text-link" th:href="@{/feed}">Ver todo o feed →</a>
+        </div>
+        <div class="beat-grid" th:if="${!beats.isEmpty()}">
+            <th:block th:each="card : ${beats}"><article th:replace="~{fragments/beat-card :: card(${card})}"></article></th:block>
+        </div>
+        <div class="empty-state" th:if="${beats.isEmpty()}"><span>♬</span><h3>O palco está pronto</h3><p>Seja a primeira pessoa a publicar um beat.</p><a class="button" th:href="@{/cadastro}">Criar perfil</a></div>
+    </section>
+
+    <section class="section services-band">
+        <div class="container">
+            <div class="section-heading"><div><span class="kicker">Do rascunho ao lançamento</span><h2>Serviços da comunidade</h2></div><a class="text-link" th:href="@{/servicos}">Encontrar profissionais →</a></div>
+            <div class="service-grid">
+                <article class="service-card" th:each="offer : ${offers}">
+                    <span class="service-icon">✦</span><small th:text="${offer.category.label}">Mixagem</small>
+                    <h3 th:text="${offer.title}">Título</h3><p th:text="${offer.description}">Descrição</p>
+                    <div><strong th:text="${#numbers.formatCurrency(offer.price)}">R$ 0</strong><a th:href="@{/produtores/{u}(u=${offer.producer.username})}">Falar com produtor →</a></div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="section container">
+        <div class="section-heading"><div><span class="kicker">Quem faz acontecer</span><h2>Produtores em evidência</h2></div></div>
+        <div class="producer-grid">
+            <a class="producer-card" th:each="producer : ${producers}" th:href="@{/produtores/{u}(u=${producer.username})}">
+                <div class="avatar" th:classappend="${producer.profileImage != null} ? ' has-image'">
+                    <img th:if="${producer.profileImage != null}" th:src="${producer.profileImage}" th:alt="${'Foto de ' + producer.name}">
+                    <span th:if="${producer.profileImage == null}" th:text="${#strings.substring(producer.name,0,1)}">P</span>
+                </div>
+                <h3 th:text="${producer.name}">Produtor</h3><span th:text="${'@' + producer.username}">@produtor</span>
+                <p th:text="${producer.musicalStyles.isEmpty() ? 'Novos sons em construção' : #strings.listJoin(producer.musicalStyles, ' · ')}">Estilos</p>
+            </a>
+        </div>
+    </section>
+
+    <section class="cta-section"><div class="container"><span class="kicker">Seu próximo capítulo começa no play</span><h2>O mundo ainda não ouviu o que você está criando.</h2><a class="button" th:href="@{/cadastro}">Montar meu portfólio</a></div></section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<article class="beat-card" th:fragment="card(card)">
+    <a class="cover-wrap" th:href="@{/beats/{id}(id=${card.beat.id})}">
+        <img th:src="${card.beat.coverUrl}" th:alt="${'Capa do beat ' + card.beat.title}" loading="lazy">
+        <span class="cover-play" aria-hidden="true">▶</span>
+    </a>
+    <div class="beat-card-body">
+        <div class="eyebrow-row">
+            <span class="tag" th:text="${card.beat.genre}">Trap</span>
+            <span th:text="${card.beat.bpm + ' BPM'}">140 BPM</span>
+        </div>
+        <h3><a th:href="@{/beats/{id}(id=${card.beat.id})}" th:text="${card.beat.title}">Título</a></h3>
+        <a class="producer-link" th:href="@{/produtores/{username}(username=${card.beat.producer.username})}"
+           th:text="${'por ' + card.beat.producer.name}">por Produtor</a>
+        <audio controls preload="none" th:aria-label="${'Ouvir ' + card.beat.title}">
+            <source th:src="${card.beat.audioUrl}">
+            Seu navegador não suporta áudio HTML5.
+        </audio>
+        <div class="card-meta">
+            <div><small>Licença</small><strong th:text="${card.beat.licenseType.label}">Premium</strong></div>
+            <div><small>A partir de</small><strong th:text="${#numbers.formatCurrency(card.beat.price)}">R$ 0</strong></div>
+        </div>
+        <div class="card-footer">
+            <span th:text="${'♥ ' + card.likeCount}" aria-label="Curtidas">♥ 0</span>
+            <span th:text="${'● ' + card.commentCount}" aria-label="Comentários">● 0</span>
+            <a class="text-link" th:href="@{/beats/{id}(id=${card.beat.id})}">Detalhes →</a>
+        </div>
+    </div>
+</article>
+
+<article class="social-post" th:fragment="social(card)" th:data-beat-id="${card.beat.id}">
+    <header class="social-post-header">
+        <a class="social-author" th:href="@{/produtores/{username}(username=${card.beat.producer.username})}">
+            <span class="story-ring compact">
+                <span class="avatar small" th:classappend="${card.beat.producer.profileImage != null} ? ' has-image'">
+                    <img th:if="${card.beat.producer.profileImage != null}" th:src="${card.beat.producer.profileImage}"
+                         th:alt="${'Foto de ' + card.beat.producer.name}">
+                    <span th:if="${card.beat.producer.profileImage == null}"
+                          th:text="${#strings.substring(card.beat.producer.name,0,1)}">P</span>
+                </span>
+            </span>
+            <span>
+                <strong th:text="${card.beat.producer.username}">produtor</strong>
+                <small th:text="${card.beat.genre + ' · ' + card.beat.bpm + ' BPM'}">Trap · 140 BPM</small>
+            </span>
+        </a>
+        <a class="post-menu" th:href="@{/beats/{id}(id=${card.beat.id})}" aria-label="Abrir detalhes do beat">•••</a>
+    </header>
+
+    <div class="social-media">
+        <a th:href="@{/beats/{id}(id=${card.beat.id})}" tabindex="-1" aria-hidden="true">
+            <img th:src="${card.beat.coverUrl}" th:alt="${'Capa do beat ' + card.beat.title}" loading="lazy">
+        </a>
+        <button class="social-play" type="button" data-audio-toggle
+                th:aria-label="${'Reproduzir ' + card.beat.title}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <span class="media-badge" th:text="${card.beat.licenseType.label}">Premium</span>
+    </div>
+
+    <div class="social-post-content">
+        <div class="social-actions">
+            <form class="inline-action" th:if="${currentUser != null and !card.likedByCurrentUser}"
+                  th:action="@{/beats/{id}/like(id=${card.beat.id})}" method="post">
+                <input type="hidden" name="returnTo" value="feed">
+                <button class="icon-button" type="submit" aria-label="Curtir">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/></svg>
+                </button>
+            </form>
+            <form class="inline-action" th:if="${currentUser != null and card.likedByCurrentUser}"
+                  th:action="@{/beats/{id}/unlike(id=${card.beat.id})}" method="post">
+                <input type="hidden" name="returnTo" value="feed">
+                <button class="icon-button liked" type="submit" aria-label="Remover curtida">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/></svg>
+                </button>
+            </form>
+            <a class="icon-button" th:if="${currentUser == null}" th:href="@{/login}" aria-label="Entre para curtir">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/></svg>
+            </a>
+            <a class="icon-button" th:href="${'/beats/' + card.beat.id + '#comments'}" aria-label="Ver comentários">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg>
+            </a>
+            <button class="icon-button" type="button" data-share-beat
+                    th:data-share-url="@{/beats/{id}(id=${card.beat.id})}" th:data-share-title="${card.beat.title}"
+                    aria-label="Compartilhar beat">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4zM22 2 11 13"/></svg>
+            </button>
+            <button class="icon-button save-action" type="button" th:data-save-beat="${card.beat.id}"
+                    aria-label="Salvar beat" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+            </button>
+        </div>
+
+        <strong class="social-like-count" th:text="${card.likeCount == 1 ? '1 curtida' : card.likeCount + ' curtidas'}">0 curtidas</strong>
+        <p class="social-caption"><a th:href="@{/produtores/{username}(username=${card.beat.producer.username})}"
+           th:text="${card.beat.producer.username}">produtor</a> <span th:text="${card.beat.description}">Descrição</span></p>
+        <div class="social-beat-title">
+            <div><strong th:text="${card.beat.title}">Título do beat</strong><span th:text="${#numbers.formatCurrency(card.beat.price)}">R$ 0</span></div>
+            <a th:href="@{/beats/{id}(id=${card.beat.id})}">Ver detalhes</a>
+        </div>
+        <audio class="social-audio" controls preload="none" th:aria-label="${'Ouvir ' + card.beat.title}">
+            <source th:src="${card.beat.audioUrl}">
+        </audio>
+        <a class="social-comments-link" th:if="${card.commentCount > 0}"
+           th:href="${'/beats/' + card.beat.id + '#comments'}"
+           th:text="${'Ver todos os ' + card.commentCount + ' comentários'}">Ver comentários</a>
+        <time class="social-time" th:datetime="${card.beat.createdAt}"
+              th:text="${#temporals.format(card.beat.createdAt, 'dd/MM/yyyy')}">data</time>
+    </div>
+</article>
+</body>
+</html>

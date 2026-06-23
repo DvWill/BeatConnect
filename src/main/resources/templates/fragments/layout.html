@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0c0b12">
+    <meta name="description" content="BeatConnect — comunidade para produtores musicais publicarem beats e serviços.">
+    <title th:text="${title + ' · BeatConnect'}">BeatConnect</title>
+    <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <script th:src="@{/js/main.js}" defer></script>
+</head>
+<body>
+<header class="site-header" th:fragment="navbar">
+    <nav class="nav container" aria-label="Navegação principal">
+        <a class="brand" th:href="@{/}" aria-label="BeatConnect, página inicial">
+            <span class="brand-mark" aria-hidden="true">BC</span>
+            <span>Beat<span>Connect</span></span>
+        </a>
+        <button class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="main-menu">
+            <span></span><span></span><span></span>
+        </button>
+        <div class="nav-links" id="main-menu">
+            <a th:href="@{/}">Início</a>
+            <a th:href="@{/sobre}">Sobre</a>
+            <a th:href="@{/produtos}">Beats</a>
+            <a th:href="@{/servicos}">Serviços</a>
+            <a th:href="@{/contato}">Contato</a>
+            <th:block th:if="${currentUser == null}">
+                <a th:href="@{/login}">Entrar</a>
+                <a class="button button-small" th:href="@{/cadastro}">Criar conta</a>
+            </th:block>
+            <th:block th:if="${currentUser != null}">
+                <a th:if="${currentUser.role.name() == 'ADMIN'}" th:href="@{/admin}">Admin</a>
+                <a th:href="@{/producer}" th:text="${currentUser.displayName}">Painel</a>
+                <form th:action="@{/logout}" method="post" class="inline-form">
+                    <button class="link-button" type="submit">Sair</button>
+                </form>
+            </th:block>
+        </div>
+    </nav>
+</header>
+
+<div class="flash-stack container" th:fragment="flashes" aria-live="polite">
+    <div class="flash flash-success" th:if="${success}" th:text="${success}"></div>
+    <div class="flash flash-info" th:if="${info}" th:text="${info}"></div>
+    <div class="flash flash-error" th:if="${error}" th:text="${error}"></div>
+</div>
+
+<footer class="site-footer" th:fragment="footer">
+    <div class="container footer-grid">
+        <div>
+            <a class="brand" th:href="@{/}"><span class="brand-mark">BC</span><span>Beat<span>Connect</span></span></a>
+            <p>Seu som encontra colaboração, público e novas oportunidades.</p>
+        </div>
+        <div>
+            <strong>Descobrir</strong>
+            <a th:href="@{/feed}">Feed de beats</a>
+            <a th:href="@{/servicos}">Serviços</a>
+            <a th:href="@{/sobre}">Nossa proposta</a>
+        </div>
+        <div>
+            <strong>Comunidade</strong>
+            <a th:href="@{/cadastro}">Publicar meu som</a>
+            <a th:href="@{/contato}">Fale com a equipe</a>
+        </div>
+    </div>
+    <p class="copyright">© <span data-current-year>2026</span> BeatConnect. Produzido por quem vive música.</p>
+</footer>
+</body>
+</html>

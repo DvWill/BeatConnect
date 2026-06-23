@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: beatconnect
+      POSTGRES_USER: beatconnect
+      POSTGRES_PASSWORD: beatconnect
+    ports:
+      - "5432:5432"
+    volumes:
+      - beatconnect_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U beatconnect -d beatconnect"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  beatconnect_postgres:

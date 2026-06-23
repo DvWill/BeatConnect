@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${producer.name})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main>
+    <section class="profile-hero"><div class="container profile-header">
+        <div class="avatar huge"><img th:if="${producer.profileImage != null}" th:src="${producer.profileImage}" th:alt="${'Foto de ' + producer.name}"><span th:if="${producer.profileImage == null}" th:text="${#strings.substring(producer.name,0,1)}">P</span></div>
+        <div><span class="kicker">Perfil de produtor</span><h1 th:text="${producer.name}">Nome</h1><span class="username" th:text="${'@' + producer.username}">@produtor</span><p th:text="${producer.bio ?: 'Este produtor está deixando os beats falarem primeiro.'}">Bio</p><div class="tag-row"><span class="tag" th:each="style : ${producer.musicalStyles}" th:text="${style}">Estilo</span></div></div>
+    </div></section>
+    <section class="section container"><div class="section-heading"><div><span class="kicker">Catálogo autoral</span><h2>Beats publicados</h2></div><span th:text="${beats.totalElements + ' faixas'}">0 faixas</span></div><div class="beat-grid" th:if="${beats.hasContent()}"><th:block th:each="card : ${beats.content}"><article th:replace="~{fragments/beat-card :: card(${card})}"></article></th:block></div><div class="empty-state" th:if="${!beats.hasContent()}"><span>♬</span><h3>Faixas em produção</h3><p>Este perfil ainda não publicou beats.</p></div></section>
+    <section class="section services-band" th:if="${offers.hasContent()}"><div class="container"><div class="section-heading"><div><span class="kicker">Vamos trabalhar juntos</span><h2>Serviços disponíveis</h2></div></div><div class="service-grid"><article class="service-card" th:each="offer : ${offers.content}"><span class="tag" th:text="${offer.category.label}"></span><h3 th:text="${offer.title}"></h3><p th:text="${offer.description}"></p><div><strong th:text="${#numbers.formatCurrency(offer.price)}"></strong><a th:href="@{/contato}">Conversar →</a></div></article></div></div></section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

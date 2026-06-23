@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Entrar')}"></head>
+<body class="auth-page">
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="auth-shell"><section class="auth-copy"><span class="kicker">De volta ao estúdio</span><h1>Continue de onde o seu som parou.</h1><p>Acesse o feed, acompanhe suas publicações e mantenha seu portfólio em movimento.</p></section><section class="auth-card"><h2>Entrar</h2><p>Novo por aqui? <a th:href="@{/cadastro}">Crie sua conta</a>.</p><div class="flash flash-success" th:if="${success}" th:text="${success}"></div><div class="flash flash-error" th:if="${param.error}">E-mail, usuário ou senha inválidos.</div><div class="flash flash-info" th:if="${param.logout}">Você saiu da sua conta com segurança.</div><form th:action="@{/login}" method="post"><div class="field"><label for="login">E-mail ou usuário</label><input id="login" name="login" autocomplete="username" required autofocus></div><div class="field"><label for="password">Senha</label><div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" required><button type="button" class="password-toggle" aria-label="Mostrar senha">Mostrar</button></div></div><button class="button button-full" type="submit" data-loading-text="Entrando…">Entrar no BeatConnect</button></form></section></main>
+</body>
+</html>

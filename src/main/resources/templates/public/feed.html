@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${productsPage ? 'Produtos' : 'Feed'})}"></head>
+<body th:classappend="${!productsPage} ? 'social-feed-page'">
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: flashes}"></div>
+
+<main class="container page-main" th:if="${productsPage}">
+    <div class="page-title">
+        <span class="kicker">Catálogo BeatConnect</span>
+        <h1>Beats disponíveis</h1>
+        <p>Use os filtros para chegar mais rápido à textura, andamento e licença que seu projeto pede.</p>
+    </div>
+    <form class="filter-panel" method="get" th:action="@{/produtos}" th:object="${filter}">
+        <div class="field wide"><label for="catalog-title">Título</label><input id="catalog-title" th:field="*{title}" placeholder="Ex.: Noite sem fim"></div>
+        <div class="field"><label for="catalog-producer">Produtor</label><input id="catalog-producer" th:field="*{producer}" placeholder="Nome ou @usuário"></div>
+        <div class="field"><label for="catalog-genre">Gênero</label><input id="catalog-genre" th:field="*{genre}" placeholder="Trap, boom bap..."></div>
+        <div class="field"><label for="catalog-bpm-min">BPM mínimo</label><input id="catalog-bpm-min" type="number" min="30" max="300" th:field="*{bpmMin}"></div>
+        <div class="field"><label for="catalog-bpm-max">BPM máximo</label><input id="catalog-bpm-max" type="number" min="30" max="300" th:field="*{bpmMax}"></div>
+        <div class="field"><label for="catalog-price-min">Preço mínimo</label><input id="catalog-price-min" type="number" min="0" step="0.01" th:field="*{priceMin}"></div>
+        <div class="field"><label for="catalog-price-max">Preço máximo</label><input id="catalog-price-max" type="number" min="0" step="0.01" th:field="*{priceMax}"></div>
+        <div class="field"><label for="catalog-license">Licença</label><select id="catalog-license" th:field="*{licenseType}"><option value="">Todas</option><option th:each="type : ${licenseTypes}" th:value="${type}" th:text="${type.label}"></option></select></div>
+        <div class="filter-actions"><button class="button" type="submit">Filtrar beats</button><a class="button button-ghost" th:href="@{/produtos}">Limpar</a></div>
+    </form>
+    <div class="results-line"><strong th:text="${beats.totalElements + ' beats encontrados'}">0 beats encontrados</strong></div>
+    <div class="beat-grid" th:if="${beats.hasContent()}">
+        <th:block th:each="card : ${beats.content}"><article th:replace="~{fragments/beat-card :: card(${card})}"></article></th:block>
+    </div>
+    <div class="empty-state" th:if="${!beats.hasContent()}"><span>⌁</span><h2>Nenhum beat bateu com esses filtros</h2><p>Tente ampliar a faixa de BPM ou remover algum critério.</p><a class="button button-ghost" th:href="@{/produtos}">Limpar pesquisa</a></div>
+    <nav class="pagination" th:if="${beats.totalPages > 1}" aria-label="Paginação">
+        <a th:if="${!beats.first}" th:href="@{/produtos(page=${beats.number-1},title=${filter.title},producer=${filter.producer},genre=${filter.genre},bpmMin=${filter.bpmMin},bpmMax=${filter.bpmMax},priceMin=${filter.priceMin},priceMax=${filter.priceMax},licenseType=${filter.licenseType})}">← Anterior</a>
+        <span th:text="${'Página ' + (beats.number + 1) + ' de ' + beats.totalPages}"></span>
+        <a th:if="${!beats.last}" th:href="@{/produtos(page=${beats.number+1},title=${filter.title},producer=${filter.producer},genre=${filter.genre},bpmMin=${filter.bpmMin},bpmMax=${filter.bpmMax},priceMin=${filter.priceMin},priceMax=${filter.priceMax},licenseType=${filter.licenseType})}">Próxima →</a>
+    </nav>
+</main>
+
+<main class="feed-page" th:unless="${productsPage}">
+    <div class="feed-shell">
+        <section class="feed-primary" aria-label="Publicações da comunidade">
+            <div class="stories-tray" th:if="${!featuredProducers.isEmpty()}">
+                <a class="story-item" th:if="${currentUser != null}" th:href="@{/producer}">
+                    <span class="story-ring yours"><span class="avatar"><span th:text="${#strings.substring(currentUser.displayName,0,1)}">V</span></span></span>
+                    <span>Seu perfil</span>
+                </a>
+                <a class="story-item" th:each="producer : ${featuredProducers}"
+                   th:if="${currentUser == null or currentUser.username != producer.username}"
+                   th:href="@{/produtores/{username}(username=${producer.username})}">
+                    <span class="story-ring">
+                        <span class="avatar" th:classappend="${producer.profileImage != null} ? ' has-image'">
+                            <img th:if="${producer.profileImage != null}" th:src="${producer.profileImage}" th:alt="${'Foto de ' + producer.name}">
+                            <span th:if="${producer.profileImage == null}" th:text="${#strings.substring(producer.name,0,1)}">P</span>
+                        </span>
+                    </span>
+                    <span th:text="${producer.username}">produtor</span>
+                </a>
+            </div>
+
+            <div class="feed-heading">
+                <div><span>Para você</span><strong th:text="${beats.totalElements + ' beats encontrados'}">0 beats encontrados</strong></div>
+                <details class="feed-filter-drawer">
+                    <summary>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4"/></svg>
+                        Filtrar
+                    </summary>
+                    <form class="feed-filter-panel" method="get" th:action="@{/feed}" th:object="${filter}">
+                        <div class="field wide"><label for="feed-title">Título</label><input id="feed-title" th:field="*{title}" placeholder="Buscar um beat"></div>
+                        <div class="field"><label for="feed-producer">Produtor</label><input id="feed-producer" th:field="*{producer}" placeholder="Nome ou @usuário"></div>
+                        <div class="field"><label for="feed-genre">Gênero</label><input id="feed-genre" th:field="*{genre}" placeholder="Trap, R&B..."></div>
+                        <div class="field"><label for="feed-bpm-min">BPM mínimo</label><input id="feed-bpm-min" type="number" min="30" max="300" th:field="*{bpmMin}"></div>
+                        <div class="field"><label for="feed-bpm-max">BPM máximo</label><input id="feed-bpm-max" type="number" min="30" max="300" th:field="*{bpmMax}"></div>
+                        <div class="field"><label for="feed-price-max">Preço máximo</label><input id="feed-price-max" type="number" min="0" step="0.01" th:field="*{priceMax}"></div>
+                        <div class="field"><label for="feed-license">Licença</label><select id="feed-license" th:field="*{licenseType}"><option value="">Todas</option><option th:each="type : ${licenseTypes}" th:value="${type}" th:text="${type.label}"></option></select></div>
+                        <div class="feed-filter-actions"><a th:href="@{/feed}">Limpar</a><button class="button button-small" type="submit">Aplicar filtros</button></div>
+                    </form>
+                </details>
+            </div>
+
+            <div class="social-stream" th:if="${beats.hasContent()}">
+                <th:block th:each="card : ${beats.content}"><article th:replace="~{fragments/beat-card :: social(${card})}"></article></th:block>
+            </div>
+            <div class="empty-state feed-empty" th:if="${!beats.hasContent()}"><span>⌁</span><h2>Nada por aqui ainda</h2><p>Ajuste os filtros ou publique o primeiro beat desta seleção.</p><a class="button button-ghost" th:href="@{/feed}">Limpar pesquisa</a></div>
+            <nav class="feed-pagination" th:if="${beats.totalPages > 1}" aria-label="Paginação do feed">
+                <a th:if="${!beats.first}" th:href="@{/feed(page=${beats.number-1},title=${filter.title},producer=${filter.producer},genre=${filter.genre},bpmMin=${filter.bpmMin},bpmMax=${filter.bpmMax},priceMin=${filter.priceMin},priceMax=${filter.priceMax},licenseType=${filter.licenseType})}">← Publicações anteriores</a>
+                <span th:text="${(beats.number + 1) + ' de ' + beats.totalPages}"></span>
+                <a th:if="${!beats.last}" th:href="@{/feed(page=${beats.number+1},title=${filter.title},producer=${filter.producer},genre=${filter.genre},bpmMin=${filter.bpmMin},bpmMax=${filter.bpmMax},priceMin=${filter.priceMin},priceMax=${filter.priceMax},licenseType=${filter.licenseType})}">Mais publicações →</a>
+            </nav>
+        </section>
+
+        <aside class="feed-sidebar" aria-label="Perfil e sugestões">
+            <div class="sidebar-profile" th:if="${currentUser != null}">
+                <span class="avatar"><span th:text="${#strings.substring(currentUser.displayName,0,1)}">U</span></span>
+                <div><strong th:text="${currentUser.username}">usuario</strong><span th:text="${currentUser.displayName}">Nome</span></div>
+                <a th:href="@{/producer}">Ver perfil</a>
+            </div>
+            <div class="sidebar-join" th:if="${currentUser == null}">
+                <span class="brand-mark">BC</span>
+                <div><strong>Entre na comunidade</strong><p>Curta beats, comente e monte seu catálogo.</p></div>
+                <a class="button button-small" th:href="@{/cadastro}">Criar conta</a>
+            </div>
+            <div class="suggestions">
+                <div class="suggestions-title"><strong>Sugestões para você</strong><a th:href="@{/}">Ver todos</a></div>
+                <a class="suggestion-person" th:each="producer : ${featuredProducers}"
+                   th:if="${currentUser == null or currentUser.username != producer.username}"
+                   th:href="@{/produtores/{username}(username=${producer.username})}">
+                    <span class="avatar small" th:classappend="${producer.profileImage != null} ? ' has-image'">
+                        <img th:if="${producer.profileImage != null}" th:src="${producer.profileImage}" th:alt="${'Foto de ' + producer.name}">
+                        <span th:if="${producer.profileImage == null}" th:text="${#strings.substring(producer.name,0,1)}">P</span>
+                    </span>
+                    <span><strong th:text="${producer.username}">produtor</strong><small th:text="${producer.name}">Nome</small></span>
+                    <em>Ver</em>
+                </a>
+            </div>
+            <a class="sidebar-publish" th:if="${currentUser != null}" th:href="@{/producer/beats/new}">＋ Publicar novo beat</a>
+            <p class="feed-legal">BeatConnect · Sobre · Serviços · Contato<br>© <span data-current-year>2026</span> BeatConnect</p>
+        </aside>
+    </div>
+
+    <nav class="feed-bottom-nav" aria-label="Navegação rápida">
+        <a class="active" th:href="@{/feed}">Feed</a>
+        <a th:href="@{/produtos}">Buscar</a>
+        <a th:if="${currentUser != null}" th:href="@{/producer/beats/new}">Publicar</a>
+        <a th:if="${currentUser == null}" th:href="@{/login}">Entrar</a>
+        <a th:href="@{/servicos}">Serviços</a>
+    </nav>
+</main>
+
+<footer th:if="${productsPage}" th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

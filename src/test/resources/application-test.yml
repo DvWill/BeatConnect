@@ -1,0 +1,29 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:beatconnect_test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  session:
+    store-type: none
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        default_schema: public
+  flyway:
+    enabled: false
+  thymeleaf:
+    cache: false
+
+app:
+  seed:
+    enabled: false
+
+logging:
+  level:
+    root: WARN
+    br.com.beatconnect: INFO
+  storage:
+    enabled: false

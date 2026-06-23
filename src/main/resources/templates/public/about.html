@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sobre')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main>
+    <section class="page-hero compact"><div class="container narrow"><span class="kicker">Sobre o BeatConnect</span><h1>Uma rede onde a produção musical ocupa o centro do palco.</h1><p>Produtores fazem muito mais do que instrumentais: criam identidade, atmosfera e caminhos para uma música existir. O BeatConnect nasceu para tornar esse trabalho visível.</p></div></section>
+    <section class="section container feature-split">
+        <div><span class="number-label">01</span><h2>Portfólio que realmente toca</h2><p>Cada publicação combina capa, áudio, contexto criativo, BPM, gênero, licença e preço. Quem chega ao seu perfil entende rapidamente seu repertório e como trabalhar com você.</p></div>
+        <div><span class="number-label">02</span><h2>Descoberta sem ruído</h2><p>Pesquisa e filtros ajudam artistas e produtores a encontrar o som certo por gênero, BPM, licença e faixa de preço — sem depender de algoritmos opacos.</p></div>
+        <div><span class="number-label">03</span><h2>Trabalho que vira oportunidade</h2><p>Além dos beats, cada produtor pode divulgar mixagem, masterização, trilhas, licenciamento e produções personalizadas.</p></div>
+    </section>
+    <section class="manifesto"><div class="container narrow"><blockquote>“Uma boa conexão pode começar com quatro compassos.”</blockquote><p>Queremos aproximar quem cria, quem canta e quem transforma ideias em lançamentos. Com autoria respeitada, relações transparentes e espaço para novas cenas.</p><a class="button" th:href="@{/cadastro}">Entrar para a comunidade</a></div></section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

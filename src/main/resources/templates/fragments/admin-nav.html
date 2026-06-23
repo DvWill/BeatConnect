@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside class="admin-sidebar" th:fragment="sidebar(active)">
+    <div>
+        <span class="sidebar-label">Administração</span>
+        <h2>Central de controle</h2>
+    </div>
+    <nav aria-label="Menu administrativo">
+        <a th:classappend="${active == 'dashboard'} ? 'active'" th:href="@{/admin}">Visão geral</a>
+        <a th:classappend="${active == 'users'} ? 'active'" th:href="@{/admin/users}">Usuários</a>
+        <a th:classappend="${active == 'beats'} ? 'active'" th:href="@{/admin/beats}">Beats</a>
+        <a th:classappend="${active == 'services'} ? 'active'" th:href="@{/admin/services}">Serviços</a>
+        <a th:classappend="${active == 'messages'} ? 'active'" th:href="@{/admin/messages}">Mensagens</a>
+    </nav>
+</aside>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${details.beat.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<div th:replace="~{fragments/layout :: flashes}"></div>
+<main class="container page-main">
+    <article class="beat-detail">
+        <div class="detail-cover"><img th:src="${details.beat.coverUrl}" th:alt="${'Capa do beat ' + details.beat.title}"></div>
+        <div class="detail-copy"><div class="eyebrow-row"><span class="tag" th:text="${details.beat.genre}">Gênero</span><span th:text="${details.beat.bpm + ' BPM'}">BPM</span><span th:text="${details.beat.licenseType.label}">Licença</span></div><h1 th:text="${details.beat.title}">Título</h1><a class="producer-link" th:href="@{/produtores/{u}(u=${details.beat.producer.username})}" th:text="${'Produzido por ' + details.beat.producer.name}">Produtor</a><p th:text="${details.beat.description}">Descrição</p>
+            <audio class="detail-audio" controls preload="metadata"><source th:src="${details.beat.audioUrl}">Seu navegador não suporta áudio HTML5.</audio>
+            <div class="detail-actions"><div><small>Licença a partir de</small><strong th:text="${#numbers.formatCurrency(details.beat.price)}">R$ 0</strong></div><div class="button-row" th:if="${currentUser != null}"><form th:if="${!details.likedByCurrentUser}" th:action="@{/beats/{id}/like(id=${details.beat.id})}" method="post"><button class="button button-secondary" type="submit">♡ Curtir</button></form><form th:if="${details.likedByCurrentUser}" th:action="@{/beats/{id}/unlike(id=${details.beat.id})}" method="post"><button class="button button-secondary active" type="submit">♥ Curtido</button></form></div><a class="button button-secondary" th:if="${currentUser == null}" th:href="@{/login}">Entre para curtir</a></div>
+            <span class="like-count" th:text="${details.likeCount + ' curtidas'}">0 curtidas</span>
+        </div>
+    </article>
+    <section class="comments" id="comments"><div class="section-heading"><div><span class="kicker">Troca de ideias</span><h2 th:text="${'Comentários (' + details.comments.size() + ')'}">Comentários</h2></div></div>
+        <form class="comment-form" th:if="${currentUser != null}" th:action="@{/beats/{id}/comments(id=${details.beat.id})}" th:object="${commentForm}" method="post"><label for="content">Deixe um comentário</label><div><textarea id="content" th:field="*{content}" maxlength="600" rows="3" placeholder="O que esse beat despertou em você?" required></textarea><button class="button" type="submit">Publicar</button></div><small class="field-error" th:errors="*{content}"></small></form>
+        <div class="login-prompt" th:if="${currentUser == null}"><a th:href="@{/login}">Entre na sua conta</a> para participar da conversa.</div>
+        <div class="comment-list"><article class="comment" th:each="comment : ${details.comments}"><div class="avatar small" th:text="${#strings.substring(comment.user.name,0,1)}">P</div><div><div class="comment-head"><a th:href="@{/produtores/{u}(u=${comment.user.username})}" th:text="${comment.user.name}">Nome</a><time th:text="${#temporals.format(comment.createdAt, 'dd/MM/yyyy HH:mm')}">data</time></div><p th:text="${comment.content}">Comentário</p><form th:if="${currentUser != null and (currentUser.id.equals(comment.user.id) or currentUser.role.name() == 'ADMIN')}" th:action="@{/beats/{beatId}/comments/{id}/delete(beatId=${details.beat.id},id=${comment.id})}" method="post"><button class="danger-link" type="submit" data-confirm="Excluir este comentário?">Excluir</button></form></div></article><div class="empty-inline" th:if="${details.comments.isEmpty()}">Ainda não há comentários. Abra a conversa.</div></div>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
